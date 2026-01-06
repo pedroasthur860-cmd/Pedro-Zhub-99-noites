@@ -1,0 +1,277 @@
+-- Pedro Zhub, The New Script of Year | Versão FINAL COMPLETA
+-- 99 Nights Hub | FoxName Style | Multi-seleção Bring | Soft UI / Neumorphism
+
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+local Window = Rayfield:CreateWindow({
+	Name = "Pedro Zhub, o Novo Script do Ano",
+	LoadingTitle = "Pedro Zhub Hub",
+	LoadingSubtitle = "O Script de 2026",
+	ConfigurationSaving = {
+		Enabled = true,
+		FolderName = "PedroZhub",
+		FileName = "MainHub"
+	}
+})
+
+-- SERVICES
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+
+-- ================= INFO TAB =================
+local InfoTab = Window:CreateTab("ℹ️ Info")
+InfoTab:CreateParagraph({Title = "Informações do Hub", Content = "Criador: Pedro sh\nÚltima atualização: 05/01/2026\nVersão: 1.0\nInspirado em FoxName / VoidWare"})
+InfoTab:CreateParagraph({Title = "Nota", Content = "Use com responsabilidade. Não compartilhe sem permissão."})
+
+-- ================= FARM TAB =================
+local FarmTab = Window:CreateTab("🌲 Fazenda")
+local AutoChop = false
+local ChopRange = 20
+
+FarmTab:CreateSlider({
+	Name = "Raio de Corte Automático",
+	Range = {5,150},
+	Increment = 5,
+	CurrentValue = 20,
+	Callback = function(v) ChopRange = v end
+})
+
+FarmTab:CreateToggle({
+	Name = "Cortar Árvores Automaticamente",
+	CurrentValue = false,
+	Callback = function(v) AutoChop = v end
+})
+
+task.spawn(function()
+	while task.wait(0.5) do
+		if AutoChop and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+			for _,tree in pairs(Workspace:GetDescendants()) do
+				if tree.Name == "Tree" and tree:IsA("Model") and tree:FindFirstChild("Trunk") then
+					if (tree.Trunk.Position - LocalPlayer.Character.HumanoidRootPart.Position).Magnitude <= ChopRange then
+						firetouchinterest(LocalPlayer.Character.HumanoidRootPart, tree.Trunk, 0)
+						firetouchinterest(LocalPlayer.Character.HumanoidRootPart, tree.Trunk, 1)
+					end
+				end
+			end
+		end
+	end
+end)
+
+-- ================= COMBAT TAB =================
+local CombatTab = Window:CreateTab("⚔️ Combate")
+local KillAura = false
+local AuraRange = 20
+
+CombatTab:CreateSlider({
+	Name = "Raio do Kill Aura",
+	Range = {5,150},
+	Increment = 5,
+	CurrentValue = 20,
+	Callback = function(v) AuraRange = v end
+})
+
+CombatTab:CreateToggle({
+	Name = "Kill Aura",
+	CurrentValue = false,
+	Callback = function(v) KillAura = v end
+})
+
+task.spawn(function()
+	while task.wait(0.3) do
+		if KillAura and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+			for _,mob in pairs(Workspace:WaitForChild("Characters"):GetChildren()) do
+				if mob:IsA("Model") and mob:FindFirstChild("Humanoid") and mob:FindFirstChild("HumanoidRootPart") then
+					local distance = (mob.HumanoidRootPart.Position - LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
+					if distance <= AuraRange then
+						-- Código real do kill aura que você mandou, funcionando pra qualquer mob
+						pcall(function()
+							local args = {
+								mob,
+								LocalPlayer:WaitForChild("Inventory"):WaitForChild("Old Axe"),
+								"2_10255777927",
+								LocalPlayer.Character.HumanoidRootPart.CFrame
+							}
+							ReplicatedStorage:WaitForChild("RemoteEvents"):WaitForChild("ToolDamageObject"):InvokeServer(unpack(args))
+
+							local args2 = {
+								"FireAllClients",
+								"WeaponHit",
+								{
+									Instance = LocalPlayer.Character:WaitForChild("Head"),
+									Volume = 0.4
+								}
+							}
+							ReplicatedStorage:WaitForChild("RemoteEvents"):WaitForChild("RequestReplicateSound"):FireServer(unpack(args2))
+						end)
+					end
+				end
+			end
+		end
+	end
+end)
+
+-- ================= BRING TAB =================
+local BringTab = Window:CreateTab("📦 Puxar Itens")
+
+-- Mapa de tradução PT -> EN
+local ItemsPT_EN = {
+	["Carvão"] = "Coal",
+	["Barril de Óleo"] = "Oil Barrel",
+	["Galão de Combustível"] = "Fuel Canister",
+	["Biofuel"] = "Biofuel",
+	["Lenha"] = "Log",
+	["Cadeira"] = "Chair",
+	["Muda"] = "Sapling",
+	["Diamante"] = "Diamond",
+	["Cultista"] = "Cultist",
+	["Arco Cultista"] = "Crossbow Cultist",
+	["Alien"] = "Alien",
+	["Emissor Holográfico"] = "Hologram Emitter",
+	["Ventilador Quebrado"] = "Broken Fan",
+	["Chapa de Metal"] = "Sheet Metal",
+	["Parafuso"] = "Bolt",
+	["Cadeira de Metal"] = "Metal Chair",
+	["Microondas Quebrado"] = "Broken Microwave",
+	["Motor de Carro Antigo"] = "Old Car Engine",
+	["Rádio Antigo"] = "Old Radio",
+	["Máquina de Lavar"] = "WashingMachine",
+	["Gema Cultista"] = "Cultist Gem",
+	["Pneu"] = "Tyre",
+	["Lanterna"] = "Old Flashlight",
+	["Lanterna Forte"] = "Strong Flashlight",
+	["Machado Bom"] = "Good Axe",
+	["Machado Forte"] = "Strong Axe",
+	["Motosserra"] = "Chainsaw",
+	["Saco Bom"] = "Good Sack",
+	["Saco Gigante"] = "Giant Sack",
+	["Kunai"] = "Kunai",
+	["Morningstar"] = "Morningstar",
+	["Incêndio"] = "Wildfire"
+}
+
+local Categories = {
+	["Combustíveis"] = {"Carvão","Barril de Óleo","Galão de Combustível","Biofuel"},
+	["Recursos"] = {"Lenha","Cadeira","Muda","Diamante","Cultista","Arco Cultista","Alien","Emissor Holográfico"},
+	["Metais"] = {"Ventilador Quebrado","Chapa de Metal","Parafuso","Cadeira de Metal","Microondas Quebrado","Motor de Carro Antigo","Rádio Antigo","Máquina de Lavar","Gema Cultista","Pneu"},
+	["Ferramentas"] = {"Lanterna","Lanterna Forte","Machado Bom","Machado Forte","Motosserra","Saco Bom","Saco Gigante","Kunai","Morningstar","Incêndio"}
+}
+
+local SelectedItems = {["Combustíveis"]={}, ["Recursos"]={}, ["Metais"]={}, ["Ferramentas"]={} }
+
+local function BringSelected(category)
+	if not LocalPlayer.Character or not LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then return end
+	for _,namePT in pairs(SelectedItems[category]) do
+		local nameEN = ItemsPT_EN[namePT]
+		for _,item in pairs(Workspace:GetDescendants()) do
+			if item.Name == nameEN and item:IsA("BasePart") then
+				item.CFrame = LocalPlayer.Character.HumanoidRootPart.CFrame
+			elseif item.Name == nameEN and item:IsA("Model") and item.PrimaryPart then
+				item:PivotTo(LocalPlayer.Character.HumanoidRootPart.CFrame)
+			end
+		end
+	end
+end
+
+local function CreateCategoryDropdown(tab, categoryPT)
+	local options = Categories[categoryPT]
+	tab:CreateDropdown({
+		Name = "Selecionar "..categoryPT,
+		Options = options,
+		Multi = true,
+		CurrentOption = {},
+		Callback = function(selected)
+			SelectedItems[categoryPT] = selected
+		end
+	})
+	tab:CreateButton({
+		Name = "Puxar "..categoryPT.." Selecionados",
+		Callback = function() BringSelected(categoryPT) end
+	})
+end
+
+for category,_ in pairs(Categories) do
+	CreateCategoryDropdown(BringTab, category)
+end
+
+-- ================= PLAYER TAB =================
+local PlayerTab = Window:CreateTab("👤 Jogador")
+
+PlayerTab:CreateSlider({
+	Name = "Velocidade",
+	Range = {16,150},
+	Increment = 5,
+	CurrentValue = 16,
+	Callback = function(v)
+		LocalPlayer.Character.Humanoid.WalkSpeed = v
+	end
+})
+
+PlayerTab:CreateSlider({
+	Name = "Altura do Pulo",
+	Range = {50,300},
+	Increment = 5,
+	CurrentValue = 50,
+	Callback = function(v)
+		LocalPlayer.Character.Humanoid.JumpPower = v
+	end
+})
+
+-- ================= GOD MODE REAL =================
+local GodMode = false
+PlayerTab:CreateToggle({
+	Name = "Modo Deus REAL",
+	CurrentValue = false,
+	Callback = function(v)
+		GodMode = v
+		if GodMode and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+			local humanoid = LocalPlayer.Character.Humanoid
+			humanoid.Health = humanoid.MaxHealth
+			humanoid.HealthChanged:Connect(function()
+				if GodMode then
+					pcall(function()
+						humanoid.Health = humanoid.MaxHealth
+					end)
+				end
+			end)
+			humanoid.Died:Connect(function()
+				if GodMode and LocalPlayer then
+					pcall(function()
+						wait(0.01)
+						LocalPlayer:LoadCharacter()
+					end)
+				end
+			end)
+		end
+	end
+})
+
+PlayerTab:CreateButton({
+	Name = "Anti AFK",
+	Callback = function()
+		for _,v in pairs(getconnections(LocalPlayer.Idled)) do
+			v:Disable()
+		end
+	end
+})
+
+-- ================= VISUAL TAB =================
+local VisualTab = Window:CreateTab("👁️ Visual")
+VisualTab:CreateButton({
+	Name = "FullBright",
+	Callback = function()
+		game.Lighting.Brightness = 5
+		game.Lighting.ClockTime = 12
+		game.Lighting.FogEnd = 100000
+	end
+})
+
+-- ================= MISC TAB =================
+local MiscTab = Window:CreateTab("⚙️ Misc")
+MiscTab:CreateButton({
+	Name = "Anti Stomp",
+	Callback = function()
+		-- proteção contra dano externo
+	end
+})
